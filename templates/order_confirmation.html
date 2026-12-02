@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed — BiteCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Order Confirmed!</h1>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Order More Food</a>
+</div>
+
+<div class="panel" style="max-width: 720px; margin: 0 auto;">
+    <div class="order-header">
+        <div>
+            <h2 style="margin-bottom: 4px;">{{ order["order_number"] }}</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Placed on {{ order["created_at"] }}</p>
+        </div>
+        <span class="status-pill">{{ order["status"] }}</span>
+    </div>
+
+    <div style="margin-bottom: 18px; color: var(--text-muted); font-size: 0.95rem;">
+        <p><strong>Deliver to:</strong> {{ order["customer_name"] }} ({{ order["phone"] }})</p>
+        <p><strong>Address:</strong> {{ order["address"] }}</p>
+        <p><strong>Payment:</strong> {{ order["payment_method"] }}</p>
+        {% if order["notes"] %}
+            <p><strong>Notes:</strong> {{ order["notes"] }}</p>
+        {% endif %}
+    </div>
+
+    <h3 style="margin-bottom: 10px;">Items</h3>
+    {% for item in items %}
+        <div class="summary-row">
+            <span>{{ item["quantity"] }} &times; {{ item["item_name"] }}</span>
+            <span>${{ "%.2f"|format(item["line_total"]) }}</span>
+        </div>
+    {% endfor %}
+
+    <div style="border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px;">
+        <div class="summary-row">
+            <span>Subtotal</span>
+            <span>${{ "%.2f"|format(order["subtotal"]) }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Delivery Fee</span>
+            <span>{{ "FREE" if order["delivery_fee"] == 0 else "$%.2f"|format(order["delivery_fee"]) }}</span>
+        </div>
+        <div class="summary-total" style="margin-bottom: 0;">
+            <span>Total Paid</span>
+            <span>${{ "%.2f"|format(order["total"]) }}</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

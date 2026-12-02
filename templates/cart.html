@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart — BiteCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Your Cart</h1>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">&larr; Continue Ordering</a>
+</div>
+
+{% if cart["items"] %}
+<div class="two-col">
+    <div class="panel">
+        {% for item in cart["items"] %}
+            <div class="cart-item">
+                <img src="{{ url_for('static', filename=item.image) }}" alt="{{ item.name }}" class="cart-thumb">
+                <div class="cart-item-info">
+                    <h3>{{ item.name }}</h3>
+                    <div class="cart-item-unit">${{ "%.2f"|format(item.price) }} each</div>
+                </div>
+
+                <div class="qty-controls">
+                    <form method="post" action="{{ url_for('update_cart', item_id=item.id) }}">
+                        <input type="hidden" name="action" value="dec">
+                        <button type="submit" class="qty-btn" aria-label="Decrease quantity">-</button>
+                    </form>
+                    <span class="qty-val">{{ item.quantity }}</span>
+                    <form method="post" action="{{ url_for('update_cart', item_id=item.id) }}">
+                        <input type="hidden" name="action" value="inc">
+                        <button type="submit" class="qty-btn" aria-label="Increase quantity">+</button>
+                    </form>
+                </div>
+
+                <div class="cart-line-total">${{ "%.2f"|format(item.line_total) }}</div>
+
+                <form method="post" action="{{ url_for('remove_from_cart', item_id=item.id) }}">
+                    <button type="submit" class="btn btn-danger-outline" title="Remove item">&times;</button>
+                </form>
+            </div>
+        {% endfor %}
+
+        <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+            <form method="post" action="{{ url_for('clear_cart') }}">
+                <button type="submit" class="btn btn-danger-outline">Clear Cart</button>
+            </form>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <h2 style="margin-bottom: 16px;">Order Summary</h2>
+
+        {% if cart["free_delivery_remaining"] > 0 %}
+            <div class="delivery-hint">
+                Add ${{ "%.2f"|format(cart["free_delivery_remaining"]) }} more for FREE delivery!
+            </div>
+        {% else %}
+            <div class="delivery-hint">
+                You unlocked FREE delivery!
+            </div>
+        {% endif %}
+
+        <div class="summary-row">
+            <span>Subtotal ({{ cart["total_count"] }} items)</span>
+            <span>${{ "%.2f"|format(cart["subtotal"]) }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Delivery Fee</span>
+            <span>
+                {% if cart["delivery_fee"] == 0 %}
+                    FREE
+                {% else %}
+                    ${{ "%.2f"|format(cart["delivery_fee"]) }}
+                {% endif %}
+            </span>
+        </div>
+        <div class="summary-total">
+            <span>Total</span>
+            <span>${{ "%.2f"|format(cart["total"]) }}</span>
+        </div>
+
+        <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-full">Proceed to Checkout</a>
+    </aside>
+</div>
+{% else %}
+<div class="empty-state">
+    <h2>Your cart is empty</h2>
+    <p>Looks like you haven't added any dishes yet.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Menu</a>
+</div>
+{% endif %}
+{% endblock %}

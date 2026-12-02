@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Order History — BiteCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Recent Orders</h1>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Menu</a>
+</div>
+
+{% if orders %}
+    {% for entry in orders %}
+        {% set order = entry["order"] %}
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <a href="{{ url_for('order_confirmation', order_number=order['order_number']) }}" style="font-weight: 800; font-size: 1.05rem;">
+                        {{ order["order_number"] }}
+                    </a>
+                    <span style="color: var(--text-muted); font-size: 0.88rem; margin-left: 10px;">{{ order["created_at"] }}</span>
+                </div>
+                <span class="status-pill">{{ order["status"] }}</span>
+            </div>
+
+            <div style="margin-bottom: 10px; font-size: 0.92rem; color: var(--text-muted);">
+                <strong>{{ order["customer_name"] }}</strong> &bull; {{ order["address"] }} &bull; {{ order["payment_method"] }}
+            </div>
+
+            {% for item in entry["items"] %}
+                <div class="summary-row" style="margin-bottom: 6px;">
+                    <span>{{ item["quantity"] }} &times; {{ item["item_name"] }}</span>
+                    <span>${{ "%.2f"|format(item["line_total"]) }}</span>
+                </div>
+            {% endfor %}
+
+            <div class="summary-total" style="margin-bottom: 0;">
+                <span>Total</span>
+                <span>${{ "%.2f"|format(order["total"]) }}</span>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <h2>No orders yet</h2>
+        <p>Place your first order from our freshly prepared menu!</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Explore Menu</a>
+    </div>
+{% endif %}
+{% endblock %}

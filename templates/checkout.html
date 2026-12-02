@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — BiteCraft{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Checkout</h1>
+    <a href="{{ url_for('cart') }}" class="btn btn-secondary">&larr; Back to Cart</a>
+</div>
+
+<div class="two-col">
+    <form method="post" action="{{ url_for('checkout') }}" class="panel">
+        <h2 style="margin-bottom: 16px;">Delivery Details</h2>
+
+        <div class="form-group">
+            <label for="customer_name">Full Name *</label>
+            <input type="text" id="customer_name" name="customer_name" class="form-control"
+                   placeholder="Jane Doe" value="{{ form_data.get('customer_name', '') }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input type="tel" id="phone" name="phone" class="form-control"
+                   placeholder="+1 (555) 123-4567" value="{{ form_data.get('phone', '') }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="address">Delivery Address *</label>
+            <textarea id="address" name="address" rows="3" class="form-control"
+                      placeholder="123 Main Street, Apt 4B, City" required>{{ form_data.get('address', '') }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="payment_method">Payment Method</label>
+            <select id="payment_method" name="payment_method" class="form-control">
+                <option value="Cash on Delivery" {% if form_data.get('payment_method') == 'Cash on Delivery' %}selected{% endif %}>Cash on Delivery</option>
+                <option value="Card on Delivery" {% if form_data.get('payment_method') == 'Card on Delivery' %}selected{% endif %}>Card on Delivery</option>
+                <option value="Online Wallet" {% if form_data.get('payment_method') == 'Online Wallet' %}selected{% endif %}>Online Wallet</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Delivery Instructions (Optional)</label>
+            <input type="text" id="notes" name="notes" class="form-control"
+                   placeholder="Ring doorbell, leave at front porch..." value="{{ form_data.get('notes', '') }}">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Place Order &bull; ${{ "%.2f"|format(cart["total"]) }}</button>
+    </form>
+
+    <aside class="panel">
+        <h2 style="margin-bottom: 16px;">Order Summary</h2>
+        {% for item in cart["items"] %}
+            <div class="summary-row">
+                <span>{{ item.quantity }} &times; {{ item.name }}</span>
+                <span>${{ "%.2f"|format(item.line_total) }}</span>
+            </div>
+        {% endfor %}
+
+        <div style="border-top: 1px solid var(--border); margin: 12px 0; padding-top: 12px;">
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>${{ "%.2f"|format(cart["subtotal"]) }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Delivery Fee</span>
+                <span>{{ "FREE" if cart["delivery_fee"] == 0 else "$%.2f"|format(cart["delivery_fee"]) }}</span>
+            </div>
+            <div class="summary-total">
+                <span>Total</span>
+                <span>${{ "%.2f"|format(cart["total"]) }}</span>
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
